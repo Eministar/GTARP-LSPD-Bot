@@ -1,0 +1,468 @@
+# ============================================================
+# 🚓 LSPD AktenHelper Konfiguration
+# ============================================================
+# Diese Datei steuert:
+# - Farben und Footer aller Embeds
+# - Panels mit Buttons oder Dropdown
+# - Aktenarten samt Formularfeldern
+# - Rollen, Rechte und Logkanäle
+# - JSON- oder MySQL-Speicher
+#
+# Tipp:
+# `emoji` wirkt sich direkt auf Buttons, Auswahlfelder und Embeds aus.
+# ============================================================
+
+# ------------------------------------------------------------
+# 🎨 Branding
+# ------------------------------------------------------------
+# Alles, was die sichtbare Grundoptik des Bots bestimmt.
+terminology:
+  # passe hier die Begriff-Ausgaben an
+  suspectIdPrefix: 'TV'
+  suspectLabel: 'Tatverdächtige(r)'
+  creatorLabel: 'Ausführender Beamter'
+  recordIdLabel: 'Aktenzeichen'
+  historyCountLabel: 'Vorakten'
+  officerLabel: 'Beamter'
+  caseTypeLabel: 'Aktenart'
+
+branding:
+  # Name des Bots in Embeds und Systemmeldungen.
+  name: "LSPD AktenHelper"
+
+  # Footer aller Discord-Embeds.
+  footerText: "🚓 LSPD AktenHelper • LSPD Fallakten"
+
+  # Hauptfarben für Info-, Erfolg- und Hinweis-Embeds.
+  accentColor: "#0f4c81"
+  successColor: "#15803d"
+  warningColor: "#f59e0b"
+
+# ------------------------------------------------------------
+# 🤖 Bot-Status
+# ------------------------------------------------------------
+# Aktivität und Status, die Discord beim Bot anzeigt.
+bot:
+  activityType: "watching"
+  activityText: "LSPD Akten, Rechte und Einsatzberichte"
+  status: "online"
+
+# ------------------------------------------------------------
+# 💾 Speicher
+# ------------------------------------------------------------
+# `driver` kann `json` oder `mysql` sein.
+# Für JSON reicht `jsonFile`.
+# Für MySQL müssen die Zugangsdaten unten gesetzt sein.
+storage:
+  driver: "json"
+  jsonFile: "./data/akten.json"
+  mysql:
+    host: "127.0.0.1"
+    port: 3306
+    user: "root"
+    password: ""
+    database: "aktenhelper"
+    connectionLimit: 10
+
+# ------------------------------------------------------------
+# 📜 Logs
+# ------------------------------------------------------------
+# Trage hier Discord-Kanal-IDs ein, wenn der Bot Logs senden soll.
+# Leer lassen bedeutet: kein Log in diesem Bereich.
+logging:
+  caseLogChannelId: ""
+  auditLogChannelId: ""
+  permissionLogChannelId: ""
+  systemLogChannelId: ""
+
+# ------------------------------------------------------------
+# 🔐 Rechte
+# ------------------------------------------------------------
+# Leer gelassene Listen erlauben Standardzugriff für:
+# - `createCaseRoleIds`
+# - `viewHistoryRoleIds`
+#
+# Alle anderen Bereiche bleiben ohne Rolle gesperrt.
+permissions:
+  createCaseRoleIds: []
+  viewHistoryRoleIds: []
+  managePanelRoleIds: []
+  manageRoleRoleIds: []
+  systemInfoRoleIds: []
+  adminRoleIds: []
+
+# ------------------------------------------------------------
+# 🛡️ Rollenpakete
+# ------------------------------------------------------------
+# Diese Pakete erscheinen in `/system rolle-vergeben`
+# und `/system rolle-entfernen`.
+rolePresets:
+  - id: "akte-team"
+    emoji: "🗂️"
+    label: "Akte Team"
+    description: "Standardpaket für Sachbearbeitung, Aktenpflege und tägliche Vorgangserstellung."
+    roleIds: []
+
+  - id: "leitung"
+    emoji: "👑"
+    label: "Leitung"
+    description: "Leitungsrechte für Freigaben, Panels, Rollenverwaltung und Systemsicht."
+    roleIds: []
+
+# ------------------------------------------------------------
+# ⚙️ Verhalten
+# ------------------------------------------------------------
+# `modalPageSize`: Anzahl Felder pro Modal-Seite.
+# `searchResultLimit`: Maximale Trefferzahl in Listen und Suchansichten.
+behavior:
+  modalPageSize: 5
+  searchResultLimit: 10
+
+# ------------------------------------------------------------
+# 📡 Standardveröffentlichung
+# ------------------------------------------------------------
+# Mögliche Werte:
+# - `same_channel`
+# - `log_channel`
+# - `both`
+defaults:
+  publishMode: "same_channel"
+
+# ------------------------------------------------------------
+# 🧩 Panels
+# ------------------------------------------------------------
+# Jedes Panel ist ein sichtbares Board in Discord.
+# `mode` kann `select` oder `buttons` sein.
+panels:
+  - id: "hauptboard"
+    emoji: "🧾"
+    label: "Hauptboard"
+    description: "Großes Auswahlpanel für alle Aktenarten über ein Dropdown-Menü."
+    embedTitle: "LSPD AktenBoard"
+    embedDescription: "Wähle unten die passende Aktenart aus. Der Bot öffnet danach automatisch die richtige Eingabemaske."
+    mode: "select"
+    caseTypeIds:
+      - "schnellakte"
+      - "langakte"
+      - "verkehrsunfall"
+      - "verhaftungsakte"
+    accentColor: "#0f4c81"
+    publishMode: "both"
+
+  - id: "verkehrboard"
+    emoji: "🚓"
+    label: "Verkehrsboard"
+    description: "Schneller Einstieg für Verkehrsdelikte, Kontrollen und Unfallakten über Buttons."
+    embedTitle: "LSPD Verkehrsboard"
+    embedDescription: "Ideal für Verkehrskontrollen, Unfälle und schnelle Standardfälle. Ein Klick startet sofort die passende Akte."
+    mode: "buttons"
+    caseTypeIds:
+      - "schnellakte"
+      - "verkehrsunfall"
+    accentColor: "#b45309"
+    publishMode: "same_channel"
+
+  - id: "kriminalboard"
+    emoji: "🕵️"
+    label: "Kriminalboard"
+    description: "Button-Panel für umfangreiche Ermittlungen, Festnahmen und größere Lagen."
+    embedTitle: "LSPD Kriminalboard"
+    embedDescription: "Nutze dieses Panel für detaillierte Ermittlungsakten und Festnahmen mit mehrstufiger Eingabe."
+    mode: "buttons"
+    caseTypeIds:
+      - "langakte"
+      - "verhaftungsakte"
+    accentColor: "#7c3aed"
+    publishMode: "both"
+
+# ------------------------------------------------------------
+# 📁 Aktenarten
+# ------------------------------------------------------------
+# Jede Aktenart steuert:
+# - Emoji in Buttons, Auswahlfeldern und Embeds
+# - sichtbaren Namen und Beschreibung
+# - Success-Text nach dem Speichern
+# - alle Formularfelder
+caseTypes:
+  - id: "schnellakte"
+    emoji: "⚡"
+    label: "Schnellakte"
+    description: "Kompakte Akte für schnelle Verkehrsfälle, Standardaufnahmen und kurze Maßnahmen."
+    accentColor: "#1d4ed8"
+    subjectFieldId: "tv"
+    successNote: "Die Schnellakte wurde sauber gespeichert und ist sofort für Vorakten und Nachschlagezwecke verfügbar."
+    fields:
+      - id: "tv"
+        label: "TV"
+        placeholder: "Vorname Nachname"
+        required: true
+        style: "short"
+        summary: true
+      - id: "tatort"
+        label: "Tatort"
+        placeholder: "Zum Beispiel 8053"
+        required: true
+        style: "short"
+        summary: true
+      - id: "uhrzeit"
+        label: "Uhrzeit"
+        placeholder: "14:38 Uhr"
+        required: true
+        style: "short"
+        summary: true
+      - id: "einheiten"
+        label: "Beteiligte Einheiten"
+        placeholder: "LSPD-231, LSPD-405"
+        required: true
+        style: "short"
+        summary: true
+      - id: "geschaedigte"
+        label: "Geschädigte Personen"
+        placeholder: "/"
+        required: false
+        style: "short"
+      - id: "tatbestand"
+        label: "Tatbestand"
+        placeholder: "Zum Beispiel §2 StVO/LuVO"
+        required: true
+        style: "paragraph"
+        summary: true
+      - id: "sachverhalt"
+        label: "Sachverhalt"
+        placeholder: "Kurze, aber vollständige Fallschilderung"
+        required: true
+        style: "paragraph"
+        summary: true
+      - id: "bestrafung"
+        label: "Bestrafung"
+        placeholder: "15.000 Dollar"
+        required: true
+        style: "short"
+        summary: true
+      - id: "abgenommen"
+        label: "Abgenommen"
+        placeholder: "/"
+        required: false
+        style: "short"
+      - id: "rechte"
+        label: "Rechtebelehrung"
+        placeholder: "Rechte wurden vorgelesen und verstanden."
+        required: true
+        style: "paragraph"
+
+  - id: "langakte"
+    emoji: "📚"
+    label: "Langakte"
+    description: "Ausführliche Akte mit mehr Kontext, Zeugen, Beweisen und Maßnahmen."
+    accentColor: "#0f766e"
+    subjectFieldId: "tv"
+    successNote: "Die Langakte wurde vollständig gespeichert und steht für spätere Ermittlungsarbeit bereit."
+    fields:
+      - id: "tv"
+        label: "TV"
+        placeholder: "Vorname Nachname"
+        required: true
+        style: "short"
+        summary: true
+      - id: "geburtsdatum"
+        label: "Geburtsdatum"
+        placeholder: "TT.MM.JJJJ"
+        required: false
+        style: "short"
+      - id: "wohnort"
+        label: "Wohnort"
+        placeholder: "Wohnadresse oder letzter bekannter Ort"
+        required: false
+        style: "short"
+      - id: "tatort"
+        label: "Tatort"
+        placeholder: "Straße, Hausnummer oder Bereich"
+        required: true
+        style: "short"
+        summary: true
+      - id: "uhrzeit"
+        label: "Uhrzeit"
+        placeholder: "14:38 Uhr"
+        required: true
+        style: "short"
+        summary: true
+      - id: "einheiten"
+        label: "Beteiligte Einheiten"
+        placeholder: "LSPD-231, LSPD-405"
+        required: true
+        style: "short"
+        summary: true
+      - id: "geschaedigte"
+        label: "Geschädigte Personen"
+        placeholder: "/"
+        required: false
+        style: "short"
+      - id: "zeugen"
+        label: "Zeugen"
+        placeholder: "/"
+        required: false
+        style: "paragraph"
+      - id: "tatbestand"
+        label: "Tatbestand"
+        placeholder: "Relevante Paragraphen"
+        required: true
+        style: "paragraph"
+        summary: true
+      - id: "sachverhalt"
+        label: "Sachverhalt"
+        placeholder: "Ausführliche Fallschilderung"
+        required: true
+        style: "paragraph"
+        summary: true
+      - id: "massnahmen"
+        label: "Maßnahmen"
+        placeholder: "Durchsuchung, Sicherstellung, Identitätsfeststellung"
+        required: false
+        style: "paragraph"
+      - id: "beweismittel"
+        label: "Beweismittel"
+        placeholder: "Dashcam, Bodycam, Aussagen, Fotos"
+        required: false
+        style: "paragraph"
+      - id: "bestrafung"
+        label: "Bestrafung"
+        placeholder: "Haftstrafe, Geldstrafe oder Freilassung"
+        required: true
+        style: "short"
+        summary: true
+      - id: "rechte"
+        label: "Rechtebelehrung"
+        placeholder: "Rechte wurden vorgelesen und verstanden."
+        required: true
+        style: "paragraph"
+
+  - id: "verkehrsunfall"
+    emoji: "💥"
+    label: "Verkehrsunfallakte"
+    description: "Spezialakte für Unfälle mit Fahrzeugen, Verletzten und dokumentiertem Sachschaden."
+    accentColor: "#b45309"
+    subjectFieldId: "beteiligte"
+    successNote: "Die Verkehrsunfallakte wurde gespeichert und kann für Folgeermittlungen oder Versicherungsfragen genutzt werden."
+    fields:
+      - id: "beteiligte"
+        label: "Beteiligte Personen"
+        placeholder: "Alle betroffenen Personen"
+        required: true
+        style: "paragraph"
+        summary: true
+      - id: "tatort"
+        label: "Unfallort"
+        placeholder: "Straße, Kreuzung oder Bereich"
+        required: true
+        style: "short"
+        summary: true
+      - id: "uhrzeit"
+        label: "Uhrzeit"
+        placeholder: "14:38 Uhr"
+        required: true
+        style: "short"
+        summary: true
+      - id: "fahrzeuge"
+        label: "Beteiligte Fahrzeuge"
+        placeholder: "Fahrzeugtypen und Kennzeichen"
+        required: true
+        style: "paragraph"
+        summary: true
+      - id: "verletzte"
+        label: "Verletzte Personen"
+        placeholder: "/"
+        required: false
+        style: "paragraph"
+      - id: "sachschaden"
+        label: "Sachschaden"
+        placeholder: "Beschädigungen und Höhe"
+        required: false
+        style: "paragraph"
+        summary: true
+      - id: "schuldfrage"
+        label: "Schuldfrage"
+        placeholder: "Wer hat nach bisherigem Stand Schuld?"
+        required: false
+        style: "paragraph"
+      - id: "sachverhalt"
+        label: "Sachverhalt"
+        placeholder: "Chronologische Beschreibung des Unfalls"
+        required: true
+        style: "paragraph"
+        summary: true
+      - id: "massnahmen"
+        label: "Maßnahmen"
+        placeholder: "Absperrung, Abschleppdienst, Atemtest"
+        required: false
+        style: "paragraph"
+      - id: "rechte"
+        label: "Rechtebelehrung"
+        placeholder: "Wurden Rechte vorgelesen und verstanden?"
+        required: false
+        style: "paragraph"
+
+  - id: "verhaftungsakte"
+    emoji: "⛓️"
+    label: "Verhaftungsakte"
+    description: "Akte für Festnahmen, Durchsuchungen, Sicherstellungen und haftrelevante Maßnahmen."
+    accentColor: "#7c3aed"
+    subjectFieldId: "tv"
+    successNote: "Die Verhaftungsakte wurde sicher gespeichert und ist für weitere Maßnahmen sofort abrufbar."
+    fields:
+      - id: "tv"
+        label: "TV"
+        placeholder: "Vorname Nachname"
+        required: true
+        style: "short"
+        summary: true
+      - id: "tatort"
+        label: "Tatort"
+        placeholder: "Ort der Festnahme"
+        required: true
+        style: "short"
+        summary: true
+      - id: "uhrzeit"
+        label: "Uhrzeit"
+        placeholder: "14:38 Uhr"
+        required: true
+        style: "short"
+        summary: true
+      - id: "einheiten"
+        label: "Beteiligte Einheiten"
+        placeholder: "LSPD-231, LSPD-405"
+        required: true
+        style: "short"
+        summary: true
+      - id: "tatbestand"
+        label: "Tatbestand"
+        placeholder: "Relevante Paragraphen"
+        required: true
+        style: "paragraph"
+        summary: true
+      - id: "durchsuchung"
+        label: "Durchsuchung"
+        placeholder: "Was wurde gefunden?"
+        required: false
+        style: "paragraph"
+      - id: "beweismittel"
+        label: "Beweismittel"
+        placeholder: "Waffen, Drogen, Aussagen, Aufnahmen"
+        required: false
+        style: "paragraph"
+      - id: "sachverhalt"
+        label: "Sachverhalt"
+        placeholder: "Detaillierter Ablauf der Festnahme"
+        required: true
+        style: "paragraph"
+        summary: true
+      - id: "haftdauer"
+        label: "Haftdauer"
+        placeholder: "Zum Beispiel 45 Monate"
+        required: false
+        style: "short"
+        summary: true
+      - id: "rechte"
+        label: "Rechtebelehrung"
+        placeholder: "Rechte wurden vorgelesen und verstanden."
+        required: true
+        style: "paragraph"
