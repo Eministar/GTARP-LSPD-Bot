@@ -33,6 +33,7 @@ export const startApplication = async (): Promise<void> => {
   await registerGuildCommands(context.runtimeSecrets, commands);
 
   const storageHealth = await context.store.getHealth();
+  await context.dashboardServer.start();
 
   console.log(
     renderBootScreen({

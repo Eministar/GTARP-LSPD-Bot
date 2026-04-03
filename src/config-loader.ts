@@ -13,7 +13,7 @@ const getRequiredEnv = (name: string): string => {
   const value = process.env[name]?.trim();
 
   if (!value) {
-    throw new Error(`Fehlende Umgebungsvariable: ${name}`);
+    throw new Error(`Fehlende Umgebungsvariable: ${name}. Trage sie in deiner .env ein oder setze sie im System.`);
   }
 
   return value;
@@ -121,11 +121,19 @@ const normalizePanel = (value: unknown): PanelDefinition => {
   };
 };
 
-export const loadRuntimeSecrets = (): RuntimeSecrets => ({
+export const getRuntimeConfigFile = (): string => process.env.CONFIG_FILE?.trim() || './config/config.yml';
+
+export const loadRuntimeSecrets = (input?: {
+  requireDashboardClientSecret?: boolean;
+}): RuntimeSecrets => ({
   token: getRequiredEnv('DISCORD_TOKEN'),
   clientId: getRequiredEnv('DISCORD_CLIENT_ID'),
+  clientSecret:
+    input?.requireDashboardClientSecret === false
+      ? process.env.DISCORD_CLIENT_SECRET?.trim() || ''
+      : getRequiredEnv('DISCORD_CLIENT_SECRET'),
   guildId: getRequiredEnv('DISCORD_GUILD_ID'),
-  configFile: process.env.CONFIG_FILE?.trim() || './config/config.yml',
+  configFile: getRuntimeConfigFile(),
 });
 
 export const loadAppConfig = (configFile: string): AppConfig => {
@@ -139,6 +147,7 @@ export const loadAppConfig = (configFile: string): AppConfig => {
   const branding = asObject(raw.branding);
   const bot = asObject(raw.bot);
   const terminology = asObject(raw.terminology);
+  const dashboard = asObject(raw.dashboard);
   const storage = asObject(raw.storage);
   const logging = asObject(raw.logging);
   const permissions = asObject(raw.permissions);
@@ -177,6 +186,32 @@ export const loadAppConfig = (configFile: string): AppConfig => {
         const status = asString(bot.status, 'online');
         return status === 'idle' || status === 'dnd' || status === 'online' ? status : 'online';
       })(),
+    },
+    dashboard: {
+      enabled: asBoolean(dashboard.enabled, true),
+      host: asString(dashboard.host, '127.0.0.1'),
+      port: asNumber(dashboard.port, 3210),
+      devPort: asNumber(dashboard.devPort, 5173),
+      publicUrl: asString(dashboard.publicUrl, `http://${asString(dashboard.host, '127.0.0.1')}:${asNumber(dashboard.port, 3210)}`),
+      appUrl: asString(dashboard.appUrl, `http://${asString(dashboard.host, '127.0.0.1')}:${asNumber(dashboard.devPort, 5173)}`),
+      allowConfigEdit: asBoolean(dashboard.allowConfigEdit, true),
+      appearance: {
+        title: asString(asObject(dashboard.appearance).title, 'AktenHelper Dashboard'),
+        subtitle: asString(asObject(dashboard.appearance).subtitle, 'Moderne Einsicht für Akten, TVs und Konfiguration'),
+      },
+      auth: {
+        sessionSecret: asString(asObject(dashboard.auth).sessionSecret, 'change-this-session-secret'),
+        discord: {
+          redirectPath: asString(asObject(asObject(dashboard.auth).discord).redirectPath, '/api/auth/discord/callback'),
+          scopes: (() => {
+            const scopes = asStringArray(asObject(asObject(dashboard.auth).discord).scopes);
+            return scopes.length > 0 ? scopes : ['identify'];
+          })(),
+          accessRoleIds: asStringArray(asObject(asObject(dashboard.auth).discord).accessRoleIds),
+          recordAccessRoleIds: asStringArray(asObject(asObject(dashboard.auth).discord).recordAccessRoleIds),
+          settingsAccessRoleIds: asStringArray(asObject(asObject(dashboard.auth).discord).settingsAccessRoleIds),
+        },
+      },
     },
     storage: {
       driver: asString(storage.driver, 'json') === 'mysql' ? 'mysql' : 'json',

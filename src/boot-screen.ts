@@ -8,6 +8,9 @@ export const renderBootScreen = (input: {
   version: string;
   storageHealth: StorageHealth;
 }): string => {
+  const dashboardApiUrl = input.appConfig.dashboard.publicUrl;
+  const dashboardAppUrl = input.appConfig.dashboard.appUrl;
+
   return [
     '==============================================================',
     '   _    _    _             _             _   _      _         ',
@@ -20,6 +23,8 @@ export const renderBootScreen = (input: {
     line('Version', input.version),
     line('Konfiguration', input.runtimeSecrets.configFile),
     line('Speicher', `${input.storageHealth.driver} • ${input.storageHealth.detail}`),
+    line('Dashboard API', input.appConfig.dashboard.enabled ? dashboardApiUrl : 'deaktiviert'),
+    line('Dashboard App', input.appConfig.dashboard.enabled ? dashboardAppUrl : 'deaktiviert'),
     line('Panels', String(input.appConfig.panels.length)),
     line('Aktenarten', String(input.appConfig.caseTypes.length)),
     '==============================================================',

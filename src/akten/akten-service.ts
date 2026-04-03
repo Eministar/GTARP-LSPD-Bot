@@ -34,6 +34,7 @@ export class AktenService {
     panels: PanelDefinition[],
     private readonly modalPageSize: number,
     private readonly defaultSearchLimit: number,
+    private readonly suspectIdPrefix: string,
   ) {
     this.caseTypeMap = new Map(caseTypes.map((caseType) => [caseType.id, caseType]));
     this.panelMap = new Map(panels.map((panel) => [panel.id, panel]));
@@ -164,7 +165,7 @@ export class AktenService {
       searchText: buildSearchText(
         caseType.label,
         subject,
-        generateTvId(subject),
+        generateTvId(subject, this.suspectIdPrefix),
         input.actor.displayName,
         input.actor.tag,
         ...Object.values(cleanedValues),

@@ -48,6 +48,53 @@ bot:
   status: "online"
 
 # ------------------------------------------------------------
+# 🖥️ Dashboard
+# ------------------------------------------------------------
+# Das Dashboard läuft parallel zum Bot und bietet:
+# - Login für Akteneinsicht und TV-Historien
+# - moderne Übersicht aller Aktenarten und Panels
+# - Konfigurationsbearbeitung direkt aus dem Browser
+#
+# `port` ist die API und die gebaute Web-App.
+# `devPort` ist die React-Entwicklungsoberfläche für `npm run dev`.
+# `publicUrl` ist die echte OAuth-URL für Discord-Callbacks.
+# `appUrl` ist die Oberfläche, zu der nach dem Login zurückgesprungen wird.
+dashboard:
+  enabled: true
+  host: "127.0.0.1"
+  port: 3210
+  devPort: 5173
+  publicUrl: "http://127.0.0.1:3210"
+  appUrl: "http://127.0.0.1:5173"
+  allowConfigEdit: true
+  appearance:
+    title: "LSPD AktenBoard"
+    subtitle: "Schlichte Einsicht für Akten, TVs, Panels und Konfiguration"
+  auth:
+    sessionSecret: "change-this-session-secret"
+    discord:
+      # Muss exakt als Redirect in der Discord Developer Application eingetragen sein:
+      # http://127.0.0.1:3210/api/auth/discord/callback
+      redirectPath: "/api/auth/discord/callback"
+
+      # Für das Dashboard reicht `identify`.
+      scopes:
+        - "identify"
+
+      # Wer sich überhaupt am Dashboard anmelden darf.
+      # Leer = jedes Guild-Mitglied darf sich anmelden.
+      accessRoleIds: []
+
+      # Wer Akten und TV-Historien sehen darf.
+      # Leer = jede eingeloggte Person mit Dashboard-Zugang darf Akten sehen.
+      recordAccessRoleIds: []
+
+      # Wer die `config.yml` im Dashboard sehen und speichern darf.
+      # Leer = fällt auf `adminRoleIds` zurück. Wenn auch dort nichts gesetzt ist,
+      # dürfen eingeloggte Nutzer mit Dashboard-Zugang die Config bearbeiten.
+      settingsAccessRoleIds: []
+
+# ------------------------------------------------------------
 # 💾 Speicher
 # ------------------------------------------------------------
 # `driver` kann `json` oder `mysql` sein.

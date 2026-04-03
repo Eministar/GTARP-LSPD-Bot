@@ -7,19 +7,32 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "dev": "tsx watch src/main.ts",
-    "build": "tsc -p tsconfig.json",
+    "dev": "concurrently -n bot,dashboard -c blue,magenta \"npm:dev:bot\" \"npm:dev:dashboard\"",
+    "dev:bot": "tsx watch src/main.ts",
+    "dev:dashboard": "vite --config src/dashboard/vite.config.ts",
+    "build": "npm run build:bot && npm run build:dashboard",
+    "build:bot": "tsc -p tsconfig.json",
+    "build:dashboard": "tsc -p src/dashboard/tsconfig.json && vite build --config src/dashboard/vite.config.ts",
     "start": "tsx src/main.ts"
   },
   "dependencies": {
     "discord.js": "^14.16.3",
     "dotenv": "^16.4.7",
+    "express": "^5.2.1",
     "mysql2": "^3.12.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
     "yaml": "^2.6.1"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/node": "^22.10.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "concurrently": "^9.2.1",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vite": "^8.0.2"
   }
 }

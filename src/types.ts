@@ -58,6 +58,34 @@ export interface BotPresenceConfig {
   status: BotStatus;
 }
 
+export interface DashboardAppearanceConfig {
+  title: string;
+  subtitle: string;
+}
+
+export interface DashboardAuthConfig {
+  sessionSecret: string;
+  discord: {
+    redirectPath: string;
+    scopes: string[];
+    accessRoleIds: string[];
+    recordAccessRoleIds: string[];
+    settingsAccessRoleIds: string[];
+  };
+}
+
+export interface DashboardConfig {
+  enabled: boolean;
+  host: string;
+  port: number;
+  devPort: number;
+  publicUrl: string;
+  appUrl: string;
+  allowConfigEdit: boolean;
+  appearance: DashboardAppearanceConfig;
+  auth: DashboardAuthConfig;
+}
+
 export interface MySqlStorageConfig {
   host: string;
   port: number;
@@ -138,6 +166,7 @@ export interface DatabaseState {
 export interface RuntimeSecrets {
   token: string;
   clientId: string;
+  clientSecret: string;
   guildId: string;
   configFile: string;
 }
@@ -156,6 +185,7 @@ export interface AppConfig {
   branding: BrandingDefinition;
   terminology: TerminologyConfig;
   bot: BotPresenceConfig;
+  dashboard: DashboardConfig;
   storage: StorageConfig;
   logging: LoggingConfig;
   permissions: PermissionConfig;
